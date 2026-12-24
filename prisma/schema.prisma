@@ -18,6 +18,7 @@ model Lead {
   phone          String
   email          String?
   treatment      String?
+  concern        String?
   procedure      String?
   message        String?
   city           String?

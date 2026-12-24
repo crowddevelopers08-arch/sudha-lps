@@ -97,6 +97,7 @@ async function saveLeadToDatabase(leadData: LeadData, telecrmResult?: any) {
       phone: leadData.phone,
       email: leadData.email || null,
       treatment: treatment || null,
+      concern: leadData.concern || null,
       procedure: leadData.procedure || leadData.test || null,
       message: leadData.message || null,
       city: leadData.city || null,
@@ -197,7 +198,7 @@ async function sendToTeleCRM(leadData: LeadData) {
         { type: "SYSTEM_NOTE", text: `Email: ${leadData.email || "Not provided"}` },
         { type: "SYSTEM_NOTE", text: `Source: ${leadData.source || "Website"}` },
         { type: "SYSTEM_NOTE", text: `Page URL: ${leadData.pageUrl || "Not available"}` },
-        { type: "SYSTEM_NOTE", text: `Concern: ${leadData.treatment || "Not specified"}` },
+        { type: "SYSTEM_NOTE", text: `Concern: ${leadData.concern || leadData.treatment || "Not specified"}` },
         { type: "SYSTEM_NOTE", text: `Message: ${cleanMessage || "Not specified"} | Hair Grade: ${hairGrade || "Not selected"}` },
       ];
 
@@ -429,6 +430,7 @@ export async function GET(request: NextRequest) {
           phone: lead.phone,
           email: lead.email,
           treatment: lead.treatment,
+          concern: lead.concern,
           procedure: lead.procedure,
           message: lead.message,
           city: lead.city,

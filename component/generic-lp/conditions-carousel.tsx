@@ -8,6 +8,19 @@ import { IMG } from "@/component/generic-lp/images";
 const head = Sora({ subsets: ["latin"], weight: ["600", "700"] });
 const body = Roboto({ subsets: ["latin"], weight: ["400", "500", "700"] });
 
+export const CONDITION_NAMES = [
+  "Psoriasis",
+  "Vitiligo",
+  "Pemphigus",
+  "Nail Fungus",
+  "Fungal Infections",
+  "Lichenoid Melanosis",
+  "Urticaria",
+  "Melasma",
+  "Drug Reactions",
+  "Pityriasis Versicolor",
+] as const;
+
 const CONDITIONS = [
   {
     condition: "Psoriasis",

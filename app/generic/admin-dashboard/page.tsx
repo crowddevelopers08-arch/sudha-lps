@@ -16,6 +16,7 @@ interface Lead {
   name: string;
   phone: string;
   city: string | null;
+  concern: string | null;
   email: string | null;
   source: string | null;
   formName: string | null;
@@ -166,7 +167,7 @@ export default function GenericLeadsDashboard() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return leads.filter((l) => {
-      const hit = !q || [l.name, l.phone, l.city, l.email].some((v) => (v || "").toLowerCase().includes(q));
+      const hit = !q || [l.name, l.phone, l.city, l.concern, l.email].some((v) => (v || "").toLowerCase().includes(q));
       const s = sync === "all" || (sync === "synced" ? l.telecrmSynced : !l.telecrmSynced);
       return hit && s && isWithin(l.createdAt, range);
     });
@@ -193,11 +194,12 @@ export default function GenericLeadsDashboard() {
 
   const exportCsv = () => {
     const rows = [
-      ["Name", "Phone", "City", "Status", "TeleCRM Synced", "TeleCRM ID", "Source", "Submitted At"],
+      ["Name", "Phone", "City", "Concern", "Status", "TeleCRM Synced", "TeleCRM ID", "Source", "Submitted At"],
       ...filtered.map((l) => [
         l.name,
         l.phone,
         l.city || "",
+        l.concern || "",
         l.status,
         l.telecrmSynced ? "Yes" : "No",
         l.telecrmId || "",
@@ -341,6 +343,7 @@ export default function GenericLeadsDashboard() {
                 <th className="px-5 py-4">Name</th>
                 <th className="px-5 py-4">Phone</th>
                 <th className="px-5 py-4">City</th>
+                <th className="px-5 py-4">Concern</th>
                 <th className="px-5 py-4">Submitted</th>
                 <th className="px-5 py-4">TeleCRM</th>
                 <th className="px-5 py-4">Status</th>
@@ -350,11 +353,11 @@ export default function GenericLeadsDashboard() {
             <tbody>
               {loading && leads.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-14 text-center text-[#7a847f]">Loading leads...</td>
+                  <td colSpan={8} className="px-5 py-14 text-center text-[#7a847f]">Loading leads...</td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-16 text-center">
+                  <td colSpan={8} className="px-5 py-16 text-center">
                     <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#3f7455]/10 text-[#3f7455]">
                       <Svg d={Ico.inbox} className="h-7 w-7" />
                     </div>
@@ -400,6 +403,15 @@ export default function GenericLeadsDashboard() {
                             "-"
                           )}
                         </td>
+                        <td className="px-5 py-4">
+                          {l.concern ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3f7455]/10 px-3 py-1 text-[12px] font-bold text-[#2f6a45]">
+                              {l.concern}
+                            </span>
+                          ) : (
+                            <span className="text-[#7a847f]">-</span>
+                          )}
+                        </td>
                         <td className="px-5 py-4 text-[#4a5550]">
                           <div className="font-medium">{f.d}</div>
                           <div className="text-[12px] text-[#7a847f]">{f.t}</div>
@@ -418,7 +430,7 @@ export default function GenericLeadsDashboard() {
                       </tr>
                       {isOpen && (
                         <tr className="bg-[#f7faf8]">
-                          <td colSpan={7} className="px-5 pb-5 pt-1">
+                          <td colSpan={8} className="px-5 pb-5 pt-1">
                             <Details lead={l} />
                           </td>
                         </tr>
@@ -469,6 +481,11 @@ export default function GenericLeadsDashboard() {
                           {l.city}
                         </span>
                       )}
+                      {l.concern && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3f7455]/10 px-3 py-1 text-[12px] font-bold text-[#2f6a45]">
+                          {l.concern}
+                        </span>
+                      )}
                       <span className={`rounded-full px-3 py-1 text-[12px] font-bold capitalize ${STATUS_STYLE[l.status] || STATUS_STYLE.new}`}>{l.status}</span>
                     </div>
                   </div>
@@ -493,6 +510,7 @@ export default function GenericLeadsDashboard() {
 
 function Details({ lead }: { lead: Lead }) {
   const rows: [string, string][] = [
+    ["Concern", lead.concern || "-"],
     ["Source", lead.source || "-"],
     ["Form", lead.formName || "-"],
     ["Consent", lead.consent ? "Yes" : "No"],

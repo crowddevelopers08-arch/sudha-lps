@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Roboto, Sora } from "next/font/google";
+import { CONDITION_NAMES } from "@/component/generic-lp/conditions-carousel";
 
 const head = Sora({ subsets: ["latin"], weight: ["600", "700"] });
 const body = Roboto({ subsets: ["latin"], weight: ["400", "500", "700"] });
 
-type Values = { name: string; phone: string; city: string };
+type Values = { name: string; phone: string; city: string; concern: string };
 type Errors = Partial<Record<keyof Values, string>>;
 
-const EMPTY: Values = { name: "", phone: "", city: "" };
+const EMPTY: Values = { name: "", phone: "", city: "", concern: "" };
 
 const Icon = {
   user: <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5Z" />,
@@ -17,6 +18,7 @@ const Icon = {
     <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z" />
   ),
   pin: <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" />,
+  concern: <path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5V3Z" />,
 };
 
 function Field({
@@ -47,6 +49,47 @@ function Field({
           {...input}
           className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] font-medium text-[#1f2a24] outline-none placeholder:font-normal placeholder:text-[#9aa5a0]"
         />
+      </span>
+      {error && <span className="mt-1.5 block text-[12.5px] font-medium text-[#b72c78]">{error}</span>}
+    </label>
+  );
+}
+
+function SelectField({
+  label,
+  icon,
+  error,
+  options,
+  ...select
+}: {
+  label: string;
+  icon: React.ReactNode;
+  error?: string;
+  options: readonly string[];
+} & React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-[#5b6660]">{label}</span>
+      <span
+        className={`relative flex h-[52px] items-center rounded-2xl border bg-[#f4f7fb] transition focus-within:bg-white focus-within:ring-2 ${
+          error ? "border-[#c86b9b] focus-within:ring-[#c86b9b]/30" : "border-[#3f7455]/20 focus-within:border-[#3f7455] focus-within:ring-[#3f7455]/25"
+        }`}
+      >
+        <svg viewBox="0 0 24 24" className="ml-4 h-[18px] w-[18px] shrink-0 text-[#3f7455]" fill="currentColor" aria-hidden>
+          {icon}
+        </svg>
+        <select
+          {...select}
+          className="h-full min-w-0 flex-1 appearance-none bg-transparent px-3 text-[15px] font-medium text-[#1f2a24] outline-none [&:invalid]:font-normal [&:invalid]:text-[#9aa5a0]"
+        >
+          <option value="" disabled hidden>Select your concern</option>
+          {options.map((o) => (
+            <option key={o} value={o}>{o}</option>
+          ))}
+        </select>
+        <svg viewBox="0 0 20 20" className="mr-4 h-4 w-4 shrink-0 text-[#3f7455]" fill="currentColor" aria-hidden>
+          <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
+        </svg>
       </span>
       {error && <span className="mt-1.5 block text-[12.5px] font-medium text-[#b72c78]">{error}</span>}
     </label>
@@ -102,7 +145,7 @@ export default function LeadPopup() {
     };
   }, [open, closePopup]);
 
-  const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const v = k === "phone" ? e.target.value.replace(/\D/g, "").slice(0, 10) : e.target.value;
     setValues((s) => ({ ...s, [k]: v }));
     if (errors[k]) setErrors((s) => ({ ...s, [k]: undefined }));
@@ -114,6 +157,7 @@ export default function LeadPopup() {
     if (values.name.trim().length < 2) next.name = "Please enter your name";
     if (!/^[6-9]\d{9}$/.test(values.phone)) next.phone = "Enter a valid 10-digit mobile number";
     if (values.city.trim().length < 2) next.city = "Please enter your city";
+    if (!values.concern) next.concern = "Please select your concern";
     setErrors(next);
     setApiError("");
     if (Object.keys(next).length) return;
@@ -128,6 +172,7 @@ export default function LeadPopup() {
           name: values.name.trim(),
           phone: values.phone,
           city: values.city.trim(),
+          concern: values.concern,
           source: "Website",
           formName: "generic landing page",
           pageUrl: typeof window !== "undefined" ? window.location.href : undefined,
@@ -239,6 +284,15 @@ export default function LeadPopup() {
             placeholder="Enter your city"
             autoComplete="address-level2"
             error={errors.city}
+          />
+          <SelectField
+            label="Concern"
+            icon={Icon.concern}
+            name="concern"
+            value={values.concern}
+            onChange={set("concern")}
+            options={CONDITION_NAMES}
+            error={errors.concern}
           />
 
           {apiError && <div className="rounded-xl bg-[#fbe9f1] px-4 py-2.5 text-[13px] font-medium text-[#b72c78]">{apiError}</div>}
